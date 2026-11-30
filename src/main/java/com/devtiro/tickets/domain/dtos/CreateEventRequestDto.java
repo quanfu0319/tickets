@@ -1,6 +1,6 @@
 package com.devtiro.tickets.domain.dtos;
 
-import com.devtiro.tickets.domain.entities.EventStatusEnum;
+import com.devtiro.tickets.domain.enums.EventStatusEnum;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -37,4 +37,7 @@ public class CreateEventRequestDto {
     @NotEmpty(message = "At least one ticket type is required")
     @Valid
     private List<CreateTicketTypeRequestDto> ticketTypes;
+
+    @Valid
+    private List<CreatePromoCodeRequestDto> promoCodes;
 }

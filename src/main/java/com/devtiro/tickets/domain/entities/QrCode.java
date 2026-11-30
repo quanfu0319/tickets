@@ -1,5 +1,6 @@
 package com.devtiro.tickets.domain.entities;
 
+import com.devtiro.tickets.domain.enums.QrCodeStatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -15,7 +16,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+// @Builder
 public class QrCode {
 
     @Id

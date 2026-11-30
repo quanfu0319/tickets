@@ -108,6 +108,14 @@ const oidcConfig = {
   authority: "http://localhost:9090/realms/event-ticket-platform",
   client_id: "event-ticket-platform-app",
   redirect_uri: "http://localhost:5173/callback",
+  onSigninCallback: () => {
+    window.history.replaceState(
+      {},
+      document.title,
+      window.location.pathname
+    );
+    window.location.replace("/");
+  },
 };
 
 createRoot(document.getElementById("root")!).render(

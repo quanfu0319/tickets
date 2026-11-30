@@ -17,8 +17,9 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+// @Builder
 public class User {
+
     @Id
     @Column(name = "id", updatable = false, nullable = false)
     private UUID id;

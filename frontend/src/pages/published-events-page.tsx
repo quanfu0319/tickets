@@ -6,14 +6,20 @@ import {
   PublishedEventDetails,
   PublishedEventTicketTypeDetails,
 } from "@/domain/domain";
-import { getPublishedEvent } from "@/lib/api";
+// 更改
+import {
+  DiscountedTicketTypeResponse,
+  getPublishedEvent,
+  validatePromoCode,
+} from "@/lib/api";
 import { AlertCircle, MapPin } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
 import { Link, useNavigate, useParams } from "react-router";
 
 const PublishedEventsPage: React.FC = () => {
-  const { isAuthenticated, isLoading, signinRedirect, signoutRedirect } =
+  // 更改
+  const { isAuthenticated, isLoading, signinRedirect, signoutRedirect, user } =
     useAuth();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -24,6 +30,15 @@ const PublishedEventsPage: React.FC = () => {
   const [selectedTicketType, setSelectedTicketType] = useState<
     PublishedEventTicketTypeDetails | undefined
   >();
+
+  // 新增折扣碼與折後票價狀態
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(null);
+  const [promoMessage, setPromoMessage] = useState<string | undefined>(undefined);
+  const [discountedTickets, setDiscountedTickets] = useState<
+    DiscountedTicketTypeResponse[]
+  >([]);
+  const [isApplyingPromo, setIsApplyingPromo] = useState(false);
 
   useEffect(() => {
     if (!id) {
@@ -51,6 +66,51 @@ const PublishedEventsPage: React.FC = () => {
     doUseEffect();
   }, [id]);
 
+  // 取得某票種目前應該顯示的價格（有折扣碼且有對應資料就用 discountedPrice，否則用原價）
+  const getDisplayPrice = (ticketType?: PublishedEventTicketTypeDetails) => {
+    if (!ticketType) return undefined;
+    const matched = discountedTickets.find(
+      (item) => item.ticketTypeId === ticketType.id
+    );
+    return matched ? matched.discountedPrice : ticketType.price;
+  };
+
+  const hasDiscount = (ticketType?: PublishedEventTicketTypeDetails) => {
+    if (!ticketType) return false;
+    return discountedTickets.some(
+      (item) => item.ticketTypeId === ticketType.id
+    );
+  };
+
+  const handleApplyPromoCode = async () => {
+  const trimmed = promoCodeInput.trim();
+  if (!trimmed) {
+    setAppliedPromoCode(null);
+    setDiscountedTickets([]);
+    setPromoMessage("Please enter a promo code.");
+    return;
+  }
+  if (!id) return;
+
+  setIsApplyingPromo(true);
+  setPromoMessage(undefined);
+
+  try {
+    const data = await validatePromoCode(id, trimmed, user?.access_token);
+    setAppliedPromoCode(trimmed);
+    setDiscountedTickets(data);
+    setPromoMessage(`Applied: ${trimmed}`);
+  } catch (err) {
+    setAppliedPromoCode(null);
+    setDiscountedTickets([]);
+    setPromoMessage(
+      err instanceof Error ? err.message : "Invalid or expired promo code.",
+    );
+  } finally {
+    setIsApplyingPromo(false);
+  }
+};
+
   if (error) {
     return (
       <div className="min-h-screen bg-black text-white">
@@ -66,6 +126,9 @@ const PublishedEventsPage: React.FC = () => {
   if (isLoading) {
     return <p>Loading...</p>;
   }
+
+  const selectedDisplayPrice = getDisplayPrice(selectedTicketType);
+  const selectedHasDiscount = hasDiscount(selectedTicketType);
 
   return (
     <div className="bg-black min-h-screen text-white">
@@ -105,7 +168,42 @@ const PublishedEventsPage: React.FC = () => {
               <MapPin />
               {publishedEvent?.venue}
             </p>
+
+            {/* 新增折扣碼 */}
+            <div className="pt-2 max-w-sm space-y-2">
+              <label
+                htmlFor="published-event-promo-code"
+                className="block text-sm font-medium text-gray-300"
+              >
+                Promo Code
+              </label>
+              <div className="flex gap-2">
+                <input
+                  id="published-event-promo-code"
+                  type="text"
+                  value={promoCodeInput}
+                  onChange={(e) => {
+                    setPromoCodeInput(e.target.value);
+                    setPromoMessage(undefined);
+                  }}
+                  placeholder="Enter promo code (e.g. HAPPY2026)"
+                  className="flex-1 rounded-md border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-white placeholder-gray-500 focus:border-purple-500 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  disabled={isApplyingPromo}
+                  onClick={handleApplyPromoCode}
+                  className="rounded-md bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-500 disabled:opacity-50 cursor-pointer"
+                >
+                  {isApplyingPromo ? "Applying..." : "Apply"}
+                </button>
+              </div>
+              {promoMessage && (
+                <p className="text-xs text-purple-300">{promoMessage}</p>
+              )}
+            </div>
           </div>
+
           {/* Right Column */}
           <div className="bg-gray-600 rounded-lg w-full max-w-sm overflow-hidden">
             <RandomEventImage />
@@ -116,27 +214,41 @@ const PublishedEventsPage: React.FC = () => {
         <div className="flex gap-2">
           {/* Left */}
           <div className="w-1/2">
-            {publishedEvent?.ticketTypes?.map((ticketType) => (
-              <Card
-                className="bg-gray-800 border-gray-600 hover:bg-gray-700 text-white cursor-pointer gap-0 mb-2"
-                key={ticketType.id}
-                onClick={() => setSelectedTicketType(ticketType)}
-              >
-                <CardHeader>
-                  <div className="flex justify-between items-center">
-                    <h3 className="text-lg font-semibold">{ticketType.name}</h3>
-                    <span className="text-xl font-bold ">
-                      ${ticketType.price}
-                    </span>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-gray-300 text-sm">
-                    {ticketType.description}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+            {publishedEvent?.ticketTypes?.map((ticketType) => {
+              const displayPrice = getDisplayPrice(ticketType);
+              const isDiscounted = hasDiscount(ticketType);
+
+              return (
+                <Card
+                  className="bg-gray-800 border-gray-600 hover:bg-gray-700 text-white cursor-pointer gap-0 mb-2"
+                  key={ticketType.id}
+                  onClick={() => setSelectedTicketType(ticketType)}
+                >
+                  <CardHeader>
+                    <div className="flex justify-between items-center">
+                      <h3 className="text-lg font-semibold">
+                        {ticketType.name}
+                      </h3>
+                      <div className="text-right">
+                        {isDiscounted && (
+                          <span className="text-sm text-gray-400 line-through mr-2">
+                            ${ticketType.price}
+                          </span>
+                        )}
+                        <span className="text-xl font-bold text-purple-300">
+                          ${displayPrice}
+                        </span>
+                      </div>
+                    </div>
+                  </CardHeader>
+                  <CardContent>
+                    <p className="text-gray-300 text-sm">
+                      {ticketType.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
 
           {/* Right */}
@@ -144,8 +256,13 @@ const PublishedEventsPage: React.FC = () => {
             <div className="bg-gray-800 rounded-lg p-6 border border-gray-600">
               <h2 className="text-2xl font-bold">{selectedTicketType?.name}</h2>
               <div className="mb-6">
-                <span className="text-3xl font-bold">
-                  ${selectedTicketType?.price}
+                {selectedHasDiscount && (
+                  <span className="text-lg text-gray-400 line-through mr-2">
+                    ${selectedTicketType?.price}
+                  </span>
+                )}
+                <span className="text-3xl font-bold text-purple-300">
+                  ${selectedDisplayPrice}
                 </span>
               </div>
               <div className="mb-6">
@@ -154,7 +271,11 @@ const PublishedEventsPage: React.FC = () => {
                 </p>
               </div>
               <Link
-                to={`/events/${publishedEvent?.id}/purchase/${selectedTicketType?.id}`}
+                to={`/events/${publishedEvent?.id}/purchase/${selectedTicketType?.id}${
+                  appliedPromoCode
+                    ? `?promoCode=${encodeURIComponent(appliedPromoCode)}`
+                    : ""
+                }`}
               >
                 <Button className="w-full bg-purple-600 hover:bg-purple-700 cursor-pointer">
                   Purchase Ticket

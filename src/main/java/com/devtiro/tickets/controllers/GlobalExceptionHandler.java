@@ -66,6 +66,14 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
     }
 
+    @ExceptionHandler(PromoCodeNotFoundException.class)
+    public ResponseEntity<ErrorDto> handlePromoCodeNotFoundException(PromoCodeNotFoundException ex) {
+        log.error("Caught PromoCodeNotFoundException", ex);
+        ErrorDto errorDto = new ErrorDto();
+        errorDto.setError("PromoCode not found");
+        return new ResponseEntity<>(errorDto, HttpStatus.BAD_REQUEST);
+    }
+
     @ExceptionHandler(EventNotFoundException.class)
     public ResponseEntity<ErrorDto> handleEventNotFondException(EventNotFoundException ex) {
         log.error("Caught EventNotFoundException", ex);

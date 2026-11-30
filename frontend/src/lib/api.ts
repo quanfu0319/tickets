@@ -219,9 +219,14 @@ export const purchaseTicket = async (
   accessToken: string,
   eventId: string,
   ticketTypeId: string,
+  promoCode?: string | null,
 ): Promise<void> => {
+  const query = promoCode
+    ? `?code=${encodeURIComponent(promoCode)}`
+    : "";
+
   const response = await fetch(
-    `/api/v1/events/${eventId}/ticket-types/${ticketTypeId}/tickets`,
+    `/api/v1/events/${eventId}/ticket-types/${ticketTypeId}/tickets${query}`,
     {
       method: "POST",
       headers: {
@@ -337,4 +342,42 @@ export const validateTicket = async (
   }
 
   return responseBody as Promise<TicketValidationResponse>;
+};
+
+// 新增
+export interface DiscountedTicketTypeResponse {
+  ticketTypeId: string;
+  name: string;
+  originalPrice: number;
+  discountedPrice: number;
+}
+
+export const validatePromoCode = async (
+  eventId: string,
+  code: string,
+  accessToken?: string,
+): Promise<DiscountedTicketTypeResponse[]> => {
+  const response = await fetch(
+    `/api/v1/events/${eventId}/promo-codes/validate?code=${encodeURIComponent(code)}`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      },
+    },
+  );
+
+  const responseBody = await response.json();
+
+  if (!response.ok) {
+    if (isErrorResponse(responseBody)) {
+      throw new Error(responseBody.error);
+    } else {
+      console.error(JSON.stringify(responseBody));
+      throw new Error("An unknown error occurred");
+    }
+  }
+
+  return responseBody as DiscountedTicketTypeResponse[];
 };

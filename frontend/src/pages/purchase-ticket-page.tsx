@@ -5,10 +5,13 @@ import { purchaseTicket } from "@/lib/api";
 import { CheckCircle, CreditCard } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "react-oidc-context";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 const PurchaseTicketPage: React.FC = () => {
   const { eventId, ticketTypeId } = useParams();
+  const [searchParams] = useSearchParams();
+  const promoCode = searchParams.get("promoCode");
+
   const { isLoading, user } = useAuth();
   const navigate = useNavigate();
   const [error, setError] = useState<string | undefined>();
@@ -30,7 +33,7 @@ const PurchaseTicketPage: React.FC = () => {
       return;
     }
     try {
-      await purchaseTicket(user.access_token, eventId, ticketTypeId);
+      await purchaseTicket(user.access_token, eventId, ticketTypeId, promoCode);
       setIsPurchaseASuccess(true);
     } catch (err) {
       if (err instanceof Error) {
@@ -86,7 +89,7 @@ const PurchaseTicketPage: React.FC = () => {
                 maxLength={19}
                 className="bg-gray-200 text-black pl-10"
               />
-              <CreditCard className="absolute h-4 w-4 text-gray-400 top-2.5 left-3" />
+              <CreditCard className="h-4 w-4 text-gray-400 top-2.5 left-3" />
             </div>
           </div>
 
@@ -98,7 +101,7 @@ const PurchaseTicketPage: React.FC = () => {
                 placeholder="John Smith"
                 className="bg-gray-200 text-black pl-10"
               />
-              <CreditCard className="absolute h-4 w-4 text-gray-400 top-2.5 left-3" />
+              <CreditCard className="h-4 w-4 text-gray-400 top-2.5 left-3" />
             </div>
           </div>
 

@@ -1,4 +1,4 @@
-package com.devtiro.tickets.domain.entities;
+package com.devtiro.tickets.domain.enums;
 
 public enum EventStatusEnum {
     DRAFT, PUBLISHED, CANCELLED, COMPLETED

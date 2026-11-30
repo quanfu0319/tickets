@@ -2,12 +2,11 @@ package com.devtiro.tickets.services.impl;
 
 import com.devtiro.tickets.domain.CreateEventRequest;
 import com.devtiro.tickets.domain.UpdateEventRequest;
+import com.devtiro.tickets.domain.UpdatePromoCodeRequest;
 import com.devtiro.tickets.domain.UpdateTicketTypeRequest;
 import com.devtiro.tickets.domain.entities.*;
-import com.devtiro.tickets.exceptions.EventNotFoundException;
-import com.devtiro.tickets.exceptions.EventUpdateException;
-import com.devtiro.tickets.exceptions.TicketTypeNotFoundException;
-import com.devtiro.tickets.exceptions.UserNotFoundException;
+import com.devtiro.tickets.domain.enums.EventStatusEnum;
+import com.devtiro.tickets.exceptions.*;
 import com.devtiro.tickets.repositories.EventRepository;
 import com.devtiro.tickets.repositories.UserRepository;
 import com.devtiro.tickets.services.EventService;
@@ -49,6 +48,15 @@ public class EventServiceImpl implements EventService {
                     return ticketTypeToCreate;
                 }).toList();
 
+        List<PromoCode> promoCodesToCreate = event.getPromoCodes().stream().map(
+                promoCode -> {
+                    PromoCode promoCodeToCreate = new PromoCode();
+                    promoCodeToCreate.setCode(promoCode.getCode());
+                    promoCodeToCreate.setDiscount(promoCode.getDiscount());
+                    promoCodeToCreate.setEvent(eventToCreate);
+                    return promoCodeToCreate;
+                }).toList();
+
         eventToCreate.setName(event.getName());
         eventToCreate.setStart(event.getStart());
         eventToCreate.setEnd(event.getEnd());
@@ -58,6 +66,7 @@ public class EventServiceImpl implements EventService {
         eventToCreate.setStatus(event.getStatus());
         eventToCreate.setOrganizer(organizer);
         eventToCreate.setTicketTypes(ticketTypesToCreate);
+        eventToCreate.setPromoCodes(promoCodesToCreate);
 
         return eventRepository.save(eventToCreate);
     }
@@ -130,6 +139,40 @@ public class EventServiceImpl implements EventService {
             } else {
                 throw new TicketTypeNotFoundException(String.format(
                         "Ticket type with ID '%s' does not exist", ticketType.getId()
+                ));
+            }
+        }
+
+        // Promo Code Section
+        Set<UUID> requestPromoCodeIds = event.getPromoCodes()
+                .stream()
+                .map(UpdatePromoCodeRequest::getId)
+                .filter(Objects::nonNull)
+                .collect(Collectors.toSet());
+
+        existingEvent.getPromoCodes().removeIf(existingPromoCode ->
+                !requestPromoCodeIds.contains(existingPromoCode.getId())
+        );
+
+        Map<UUID, PromoCode> exisingPromoCodesIndex = existingEvent.getPromoCodes().stream()
+                .collect(Collectors.toMap(PromoCode::getId, Function.identity()));
+
+        for(UpdatePromoCodeRequest promoCode : event.getPromoCodes()) {
+            if(null == promoCode.getId()) {
+                // Create
+                PromoCode promoCodeToCreate = new PromoCode();
+                promoCodeToCreate.setCode(promoCode.getCode());
+                promoCodeToCreate.setDiscount(promoCode.getDiscount());
+                promoCodeToCreate.setEvent(existingEvent);
+                existingEvent.getPromoCodes().add(promoCodeToCreate);
+            } else if(exisingPromoCodesIndex.containsKey(promoCode.getId())) {
+                // Update
+                PromoCode existingPromoCode = exisingPromoCodesIndex.get(promoCode.getId());
+                existingPromoCode.setCode(promoCode.getCode());
+                existingPromoCode.setDiscount(promoCode.getDiscount());
+            } else {
+                throw new PromoCodeNotFoundException(String.format(
+                        "Promo code with ID '%s' does not exist", promoCode.getId()
                 ));
             }
         }

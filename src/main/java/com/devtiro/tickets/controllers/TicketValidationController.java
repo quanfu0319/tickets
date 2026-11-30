@@ -3,7 +3,7 @@ package com.devtiro.tickets.controllers;
 import com.devtiro.tickets.domain.dtos.TicketValidationRequestDto;
 import com.devtiro.tickets.domain.dtos.TicketValidationResponseDto;
 import com.devtiro.tickets.domain.entities.TicketValidation;
-import com.devtiro.tickets.domain.entities.TicketValidationMethod;
+import com.devtiro.tickets.domain.enums.TicketValidationMethod;
 import com.devtiro.tickets.mappers.TicketValidationMapper;
 import com.devtiro.tickets.services.TicketValidationService;
 import lombok.RequiredArgsConstructor;

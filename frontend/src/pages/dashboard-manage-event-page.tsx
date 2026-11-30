@@ -31,10 +31,12 @@ import { Textarea } from "@/components/ui/textarea";
 import {
   CreateEventRequest,
   CreateTicketTypeRequest,
+  CreatePromoCodeRequest,
   EventDetails,
   EventStatusEnum,
   UpdateEventRequest,
   UpdateTicketTypeRequest,
+  UpdatePromoCodeRequest,
 } from "@/domain/domain";
 import { createEvent, getEvent, updateEvent } from "@/lib/api";
 import { format } from "date-fns";
@@ -44,6 +46,7 @@ import {
   Edit,
   Plus,
   Ticket,
+  Tag,
   Trash,
 } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -129,6 +132,12 @@ interface TicketTypeData {
   description: string;
 }
 
+interface PromoCodeData {
+  id: string | undefined;
+  code: string;
+  discount: number;
+}
+
 interface EventData {
   id: string | undefined;
   name: string;
@@ -142,6 +151,7 @@ interface EventData {
   salesEndDate: Date | undefined;
   salesEndTime: string | undefined;
   ticketTypes: TicketTypeData[];
+  promoCodes: PromoCodeData[];
   status: EventStatusEnum;
   createdAt: Date | undefined;
   updatedAt: Date | undefined;
@@ -166,6 +176,7 @@ const DashboardManageEventPage: React.FC = () => {
     salesEndDate: undefined,
     salesEndTime: undefined,
     ticketTypes: [],
+    promoCodes: [],
     status: EventStatusEnum.DRAFT,
     createdAt: undefined,
     updatedAt: undefined,
@@ -174,8 +185,13 @@ const DashboardManageEventPage: React.FC = () => {
   const [currentTicketType, setCurrentTicketType] = useState<
     TicketTypeData | undefined
   >();
-
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  // Promo Code States
+  const [currentPromoCode, setCurrentPromoCode] = useState<
+    PromoCodeData | undefined
+  >();
+  const [promoDialogOpen, setPromoDialogOpen] = useState(false);
 
   const [eventDateEnabled, setEventDateEnabled] = useState(false);
   const [eventSalesDateEnabled, setEventSalesDateEnabled] = useState(false);
@@ -219,6 +235,13 @@ const DashboardManageEventPage: React.FC = () => {
             price: ticket.price,
             totalAvailable: ticket.totalAvailable,
           })),
+          promoCodes: event.promoCodes
+            ? event.promoCodes.map((promo) => ({
+                id: promo.id,
+                code: promo.code,
+                discount: promo.discount,
+              }))
+            : [],
           createdAt: event.createdAt,
           updatedAt: event.updatedAt,
         });
@@ -273,6 +296,16 @@ const DashboardManageEventPage: React.FC = () => {
       },
     );
 
+    const promoCodes: UpdatePromoCodeRequest[] = eventData.promoCodes.map(
+      (promo) => {
+        return {
+          id: isTempId(promo.id) ? undefined : promo.id,
+          code: promo.code,
+          discount: promo.discount / 100,
+        };
+      },
+    );
+
     const request: UpdateEventRequest = {
       id: id,
       name: eventData.name,
@@ -295,6 +328,7 @@ const DashboardManageEventPage: React.FC = () => {
           : undefined,
       status: eventData.status,
       ticketTypes: ticketTypes,
+      promoCodes: promoCodes,
     };
 
     try {
@@ -323,6 +357,15 @@ const DashboardManageEventPage: React.FC = () => {
       },
     );
 
+    const promoCodes: CreatePromoCodeRequest[] = eventData.promoCodes.map(
+      (promo) => {
+        return {
+          code: promo.code,
+          discount: promo.discount / 100,
+        };
+      },
+    );
+
     const request: CreateEventRequest = {
       name: eventData.name,
       start:
@@ -344,6 +387,7 @@ const DashboardManageEventPage: React.FC = () => {
           : undefined,
       status: eventData.status,
       ticketTypes: ticketTypes,
+      promoCodes: promoCodes,
     };
 
     try {
@@ -428,6 +472,56 @@ const DashboardManageEventPage: React.FC = () => {
     updateField(
       "ticketTypes",
       eventData.ticketTypes.filter((t) => t.id !== id),
+    );
+  };
+
+  // Promo Code Handlers
+  const handleAddPromoCode = () => {
+    setCurrentPromoCode({
+      id: undefined,
+      code: "",
+      discount: 0,
+    });
+    setPromoDialogOpen(true);
+  };
+
+  const handleSavePromoCode = () => {
+    if (!currentPromoCode) {
+      return;
+    }
+
+    const newPromoCodes = [...eventData.promoCodes];
+
+    if (currentPromoCode.id) {
+      const index = newPromoCodes.findIndex(
+        (p) => p.id === currentPromoCode.id,
+      );
+      if (index !== -1) {
+        newPromoCodes[index] = currentPromoCode;
+      }
+    } else {
+      newPromoCodes.push({
+        ...currentPromoCode,
+        id: generateTempId(),
+      });
+    }
+
+    updateField("promoCodes", newPromoCodes);
+    setPromoDialogOpen(false);
+  };
+
+  const handleEditPromoCode = (promo: PromoCodeData) => {
+    setCurrentPromoCode(promo);
+    setPromoDialogOpen(true);
+  };
+
+  const handleDeletePromoCode = (id: string | undefined) => {
+    if (!id) {
+      return;
+    }
+    updateField(
+      "promoCodes",
+      eventData.promoCodes.filter((p) => p.id !== id),
     );
   };
 
@@ -738,6 +832,129 @@ const DashboardManageEventPage: React.FC = () => {
             </Card>
           </div>
 
+          {/* Promo Codes (新增的折扣碼區塊) */}
+          <div>
+            <Card className="bg-gray-900 border-gray-700 text-white">
+              <Dialog open={promoDialogOpen} onOpenChange={setPromoDialogOpen}>
+                <CardHeader>
+                  <div className="flex justify-between">
+                    <CardTitle className="flex gap-2 items-center text-sm">
+                      <Tag />
+                      Promo Code
+                    </CardTitle>
+                    <Button
+                      type="button"
+                      onClick={() => handleAddPromoCode()}
+                      className="bg-gray-800 border-gray-700 text-white"
+                    >
+                      <Plus /> Add Promo Code
+                    </Button>
+                  </div>
+                </CardHeader>
+
+                <CardContent className="space-y-2">
+                  {eventData.promoCodes.map((promo) => {
+                    return (
+                      <div className="bg-gray-700 w-full p-4 rounded-lg border-gray-600">
+                        <div className="flex justify-between items-center">
+                          {/* Left */}
+                          <div className="flex gap-4 items-center">
+                            <p className="text-small font-medium">
+                              {promo.code}
+                            </p>
+                            <Badge
+                              variant="outline"
+                              className="border-gray-600 text-white font-normal text-xs"
+                            >
+                              Discount: {promo.discount}
+                            </Badge>
+                          </div>
+                          {/* Right */}
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              onClick={() => handleEditPromoCode(promo)}
+                            >
+                              <Edit />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              className="text-red-400"
+                              onClick={() => handleDeletePromoCode(promo.id)}
+                            >
+                              <Trash />
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </CardContent>
+                <DialogContent className="bg-gray-900 border-gray-700 text-white">
+                  <DialogHeader>
+                    <DialogTitle>Add Promo Code</DialogTitle>
+                    <DialogDescription className="text-gray-400">
+                      Please enter details of the promo code
+                    </DialogDescription>
+                  </DialogHeader>
+
+                  {/* Promo Code Name */}
+                  <div className="space-y-1">
+                    <Label htmlFor="promo-code-name">Promo Code</Label>
+                    <Input
+                      id="promo-code-name"
+                      className="bg-gray-800 border-gray-700"
+                      value={currentPromoCode?.code}
+                      onChange={(e) =>
+                        setCurrentPromoCode(
+                          currentPromoCode
+                            ? { ...currentPromoCode, code: e.target.value }
+                            : undefined,
+                        )
+                      }
+                      placeholder="e.g. EARLYBIRD2026"
+                    />
+                  </div>
+
+                  {/* Discount */}
+                  <div className="space-y-1">
+                    <Label htmlFor="promo-code-discount">
+                      Discount <span className="text-gray-400 text-xs">(e.g. enter 20 for 20%)</span>
+                    </Label>
+                    <Input
+                      id="promo-code-discount"
+                      type="number"
+                      step="0.01"
+                      value={currentPromoCode?.discount}
+                      onChange={(e) =>
+                        setCurrentPromoCode(
+                          currentPromoCode
+                            ? {
+                                ...currentPromoCode,
+                                discount: Number.parseFloat(e.target.value),
+                              }
+                            : undefined,
+                        )
+                      }
+                      className="bg-gray-800 border-gray-700"
+                    />
+                  </div>
+
+                  <DialogFooter>
+                    <Button
+                      className="bg-white text-black hover:bg-gray-300"
+                      onClick={handleSavePromoCode}
+                    >
+                      Save
+                    </Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
+            </Card>
+          </div>
+
           {/* Status */}
           <div className="space-y-1">
             <Label>Status</Label>
@@ -774,8 +991,6 @@ const DashboardManageEventPage: React.FC = () => {
             </Button>
           </div>
         </form>
-        {/* For Development Only */}
-        {/* <p className="mt-8 font-mono text-white">{JSON.stringify(eventData)}</p> */}
       </div>
     </div>
   );

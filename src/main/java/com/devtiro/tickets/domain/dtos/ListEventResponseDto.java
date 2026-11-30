@@ -1,6 +1,6 @@
 package com.devtiro.tickets.domain.dtos;
 
-import com.devtiro.tickets.domain.entities.EventStatusEnum;
+import com.devtiro.tickets.domain.enums.EventStatusEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -23,4 +23,5 @@ public class ListEventResponseDto {
     private LocalDateTime salesEnd;
     private EventStatusEnum status;
     private List<ListEventTicketTypeResponseDto> ticketTypes = new ArrayList<>();
+    private List<ListEventPromoCodeResponseDto> promoCodes = new ArrayList<>();
 }

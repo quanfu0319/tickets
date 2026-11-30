@@ -1,5 +1,6 @@
 package com.devtiro.tickets.domain.entities;
 
+import com.devtiro.tickets.domain.enums.EventStatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -17,7 +18,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+// @Builder
 public class Event {
     @Id
     @Column(name = "id", updatable = false, nullable = false)
@@ -58,6 +59,9 @@ public class Event {
 
     @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<TicketType> ticketTypes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<PromoCode> promoCodes = new ArrayList<>();
 
     @CreatedDate
     @Column(name = "created", updatable = false, nullable = false)

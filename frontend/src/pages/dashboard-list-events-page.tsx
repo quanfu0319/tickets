@@ -239,6 +239,25 @@ const DashboardListEventsPage: React.FC = () => {
                     </ul>
                   </div>
                 </div>
+                {eventItem.promoCodes && eventItem.promoCodes.length > 0 && (
+                  <div className="flex items-center space-x-2">
+                    <Tag className="h-5 w-5 text-gray-400" />
+                    <div>
+                      <h4 className="font-medium">Promo Codes</h4>
+                      <ul>
+                        {eventItem.promoCodes.map((promo) => (
+                          <li
+                            key={promo.id}
+                            className="flex gap-2 text-gray-400"
+                          >
+                            <span>{promo.code}</span>
+                            <span>{promo.discount * 100}% OFF</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                )}
               </CardContent>
               <CardFooter className="flex justify-end gap-2">
                 <Link to={`/dashboard/events/update/${eventItem.id}`}>

@@ -27,7 +27,7 @@ public class PublishedEventController {
             Pageable pageable) {
 
         Page<Event> events;
-        if(null != q && !q.trim().isEmpty()) {
+        if (null != q && !q.trim().isEmpty()) {
             events = eventService.searchPublishedEvents(q, pageable);
         } else {
             events = eventService.listPublishedEvents(pageable);

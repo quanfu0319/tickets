@@ -12,5 +12,4 @@ import java.util.UUID;
 public class ListTicketTicketTypeResponseDto {
     private UUID id;
     private String name;
-    private Double price;
 }

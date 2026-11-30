@@ -1,5 +1,7 @@
 package com.devtiro.tickets.domain.entities;
 
+import com.devtiro.tickets.domain.enums.PromoCodeStatusEnum;
+import com.devtiro.tickets.domain.enums.TicketStatusEnm;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
@@ -17,7 +19,7 @@ import java.util.UUID;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
+// @Builder
 public class Ticket {
 
     @Id
@@ -43,6 +45,13 @@ public class Ticket {
     @OneToMany(mappedBy = "ticket", cascade = CascadeType.ALL)
     private List<QrCode> qrCodes = new ArrayList<>();
 
+    @Column(name = "final_price")
+    private Double finalPrice;
+
+    @Column
+    @Enumerated(EnumType.STRING)
+    private PromoCodeStatusEnum promoCodeStatus;
+
     @CreatedDate
     @Column(name = "created", updatable = false, nullable = false)
     private LocalDateTime createdAt;
@@ -55,11 +64,11 @@ public class Ticket {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         Ticket ticket = (Ticket) o;
-        return Objects.equals(id, ticket.id) && status == ticket.status && Objects.equals(createdAt, ticket.createdAt) && Objects.equals(updatedAt, ticket.updatedAt);
+        return Objects.equals(id, ticket.id) && Objects.equals(finalPrice, ticket.finalPrice) && Objects.equals(createdAt, ticket.createdAt) && Objects.equals(updatedAt, ticket.updatedAt);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(id, status, createdAt, updatedAt);
+        return Objects.hash(id, finalPrice, createdAt, updatedAt);
     }
 }

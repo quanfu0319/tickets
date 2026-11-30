@@ -1,6 +1,6 @@
 package com.devtiro.tickets.domain.dtos;
 
-import com.devtiro.tickets.domain.entities.TicketValidationMethod;
+import com.devtiro.tickets.domain.enums.TicketValidationMethod;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

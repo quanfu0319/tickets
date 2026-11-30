@@ -1,7 +1,7 @@
 package com.devtiro.tickets.repositories;
 
 import com.devtiro.tickets.domain.entities.Event;
-import com.devtiro.tickets.domain.entities.EventStatusEnum;
+import com.devtiro.tickets.domain.enums.EventStatusEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -19,7 +19,7 @@ public interface EventRepository extends JpaRepository<Event, UUID> {
     Page<Event> findByStatus(EventStatusEnum status, Pageable pageable);
 
     @Query(value = "SELECT * FROM events WHERE " +
-            "status = 'PUBLISHED' AND" +
+            "status = 'PUBLISHED' AND " +
             "to_tsvector('english', COALESCE(name, '') || ' ' || COALESCE(venue, '')) " +
             "@@ plainto_tsquery('english', :searchTerm)",
             countQuery = "SELECT count(*) FROM events WHERE " +

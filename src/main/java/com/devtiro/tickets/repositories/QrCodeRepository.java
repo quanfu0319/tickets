@@ -1,7 +1,7 @@
 package com.devtiro.tickets.repositories;
 
 import com.devtiro.tickets.domain.entities.QrCode;
-import com.devtiro.tickets.domain.entities.QrCodeStatusEnum;
+import com.devtiro.tickets.domain.enums.QrCodeStatusEnum;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

@@ -1,5 +1,7 @@
 package com.devtiro.tickets.domain.entities;
 
+import com.devtiro.tickets.domain.enums.TicketValidationMethod;
+import com.devtiro.tickets.domain.enums.TicketValidationStatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;

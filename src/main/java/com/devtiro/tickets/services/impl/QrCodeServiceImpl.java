@@ -1,7 +1,7 @@
 package com.devtiro.tickets.services.impl;
 
 import com.devtiro.tickets.domain.entities.QrCode;
-import com.devtiro.tickets.domain.entities.QrCodeStatusEnum;
+import com.devtiro.tickets.domain.enums.QrCodeStatusEnum;
 import com.devtiro.tickets.domain.entities.Ticket;
 import com.devtiro.tickets.exceptions.QrCodeGenerationException;
 import com.devtiro.tickets.exceptions.QrCodeNotFoundException;

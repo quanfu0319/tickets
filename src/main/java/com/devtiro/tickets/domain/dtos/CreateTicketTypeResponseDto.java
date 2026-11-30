@@ -18,5 +18,4 @@ public class CreateTicketTypeResponseDto {
     private Integer totalAvailable;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-
 }

@@ -35,6 +35,7 @@ export interface CreateEventRequest {
   salesEnd?: Date;
   status: EventStatusEnum;
   ticketTypes: CreateTicketTypeRequest[];
+  promoCodes?: CreatePromoCodeRequest[]; // 新增這行
 }
 
 export interface UpdateTicketTypeRequest {
@@ -55,6 +56,7 @@ export interface UpdateEventRequest {
   salesEnd?: Date;
   status: EventStatusEnum;
   ticketTypes: UpdateTicketTypeRequest[];
+  promoCodes?: UpdatePromoCodeRequest[]; // 新增這行
 }
 
 export interface TicketTypeSummary {
@@ -75,6 +77,7 @@ export interface EventSummary {
   salesEnd?: Date;
   status: EventStatusEnum;
   ticketTypes: TicketTypeSummary[];
+  promoCodes?: PromoCodeSummary[];
 }
 
 export interface PublishedEventSummary {
@@ -103,6 +106,7 @@ export interface EventDetails {
   salesEnd?: Date;
   status: EventStatusEnum;
   ticketTypes: TicketTypeDetails[];
+  promoCodes?: PromoCodeDetails[]; // 新增這行
   createdAt: Date;
   updatedAt: Date;
 }
@@ -166,6 +170,7 @@ export interface TicketSummaryTicketType {
 export interface TicketSummary {
   id: string;
   status: TicketStatus;
+  finalPrice?: number;
   ticketType: TicketSummaryTicketType;
 }
 
@@ -194,6 +199,30 @@ export enum TicketValidationStatus {
 export interface TicketValidationRequest {
   id: string;
   method: TicketValidationMethod;
+}
+
+// --- Promo Code Domain Types ---
+export interface CreatePromoCodeRequest {
+  code: string;
+  discount: number; // 打幾折或折扣數值
+}
+
+export interface UpdatePromoCodeRequest {
+  id: string | undefined;
+  code: string;
+  discount: number;
+}
+
+export interface PromoCodeSummary {
+  id: string;
+  code: string;
+  discount: number;
+}
+
+export interface PromoCodeDetails {
+  id: string;
+  code: string;
+  discount: number;
 }
 
 export interface TicketValidationResponse {
